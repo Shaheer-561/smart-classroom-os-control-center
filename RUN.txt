@@ -1,0 +1,9 @@
+For Windows setup and project run instructions, see RUN_GUIDE.txt.
+
+Quick start from this project folder:
+  py -3.12 -m venv .venv
+  .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+  .\.venv\Scripts\python.exe gui_main.py
+
+Run tests:
+  .\.venv\Scripts\python.exe -m unittest discover -v

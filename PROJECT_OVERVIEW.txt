@@ -1,0 +1,87 @@
+SMART CLASSROOM OS CONTROL CENTER
+================================
+
+Purpose
+-------
+This is a Python and PySide6 desktop application for demonstrating Operating
+Systems concepts through a smart classroom resource-allocation simulation.
+Four class threads compete for classrooms, a projector, a microphone, and
+attendance devices. Each class requires one unit of every resource.
+
+Application areas
+-----------------
+Dashboard:
+  Starts, pauses, resumes, and resets the simulation. Shows the real FIFO
+  queue, completed-class timing summary, and timestamped activity log.
+
+Thread Monitor:
+  Shows the actual Python thread identifier, live state, current operation,
+  resource request, held resources, waiting duration, and execution duration.
+  The UI samples backend state on the GUI thread.
+
+Resource Manager:
+  Shows each resource's capacity, free units, allocated units, owners, resource
+  waiters, and the FIFO dispatch order. Values come from ResourceManager.
+
+Host Monitor:
+  Reads this Windows PC's CPU utilization and physical memory usage using
+  built-in Windows APIs. An admission adviser explains whether current host
+  pressure suggests deferring, cautiously admitting, or admitting another
+  workload. The adviser is observational only: it does not change Windows
+  settings, priorities, or the classroom simulation's resource capacities.
+  CPU utilization needs two samples before a percentage can be calculated.
+
+FCFS and Round Robin:
+  Run separate CPU scheduling examples and display the Gantt chart plus
+  completion, waiting, and turnaround metrics. These algorithms model CPU
+  scheduling; they do not schedule the Python worker threads.
+
+Deadlock Demo:
+  Uses isolated demonstration threads to show deadlock from opposite resource
+  acquisition orders and prevention through a common fixed ordering. Recovery
+  aborts a selected demo thread so the demonstration can finish.
+
+Operating Systems theory
+------------------------
+Threads and synchronization:
+  Each class request is handled by a Python worker thread. Semaphores enforce
+  the count of available units. A mutex protects shared allocation records,
+  and critical sections update those records consistently. Qt signals forward
+  worker events to the GUI thread so worker threads never update widgets.
+
+Resource allocation and release:
+  Resources are acquired in the fixed order Classroom, Projector, Microphone,
+  Attendance Device. Resources are released in reverse order. If cancellation
+  or an error occurs during acquisition, resources already acquired are
+  returned.
+
+FIFO fairness:
+  Semaphores alone do not promise which waiting thread wakes first. The FIFO
+  dispatcher admits only the class at the queue head to acquire resources.
+  This prevents overtaking and starvation under finite workloads. It can cause
+  head-of-line blocking when the front class waits for a resource.
+
+Deadlock:
+  The four necessary conditions are mutual exclusion, hold and wait, no
+  preemption, and circular wait. The classroom model uses exclusive resource
+  units and can hold earlier resources while waiting for later ones. Its fixed
+  global acquisition order prevents a circular wait, so all four conditions
+  cannot hold simultaneously.
+
+CPU scheduling:
+  FCFS runs ready processes in arrival order. Round Robin gives each ready
+  process a bounded time quantum and queues unfinished work again. Waiting
+  time is turnaround time minus burst time; turnaround time is completion time
+  minus arrival time.
+
+Project structure
+-----------------
+backend/class_thread.py     Class worker threads and lecture lifecycle
+backend/dispatcher.py       FIFO arrival-order fairness
+backend/resource_manager.py Semaphores, mutex, allocations, snapshots
+backend/host_monitor.py     Read-only Windows CPU and memory telemetry/advice
+backend/scheduling.py       FCFS and Round Robin algorithms
+backend/deadlock_demo.py    Isolated deadlock and recovery demonstration
+backend/simulation.py       Simulation lifecycle and event reporting
+gui/                        PySide6 dashboard and live monitoring views
+tests/                      Backend and admission-policy unit tests

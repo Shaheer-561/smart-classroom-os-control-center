@@ -1,0 +1,46 @@
+SMART CLASSROOM OS CONTROL CENTER - WINDOWS RUN GUIDE
+====================================================
+
+Open PowerShell in the project directory:
+  C:\Users\$TC\Downloads\smart_classroom
+
+1. Check the bundled Python environment:
+  .\.venv\Scripts\python.exe --version
+
+2. If .venv does not exist, create it with a Python version supported by
+   PySide6 (Python 3.11-3.13 is a conservative choice for broad wheel support):
+  py -3.12 -m venv .venv
+
+3. Install dependencies:
+  .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+4. Launch the desktop application:
+  .\.venv\Scripts\python.exe gui_main.py
+
+5. Verify the project:
+  .\.venv\Scripts\python.exe -m unittest discover -v
+
+6. Optional console simulation:
+  .\.venv\Scripts\python.exe main.py
+
+Navigation
+----------
+Dashboard: Start, Pause/Resume, Reset; live FIFO queue and event log.
+Thread Monitor: actual worker thread IDs, state, resource request/ownership,
+               wait time, and execution time.
+Resource Manager: current capacities, owners, waiters, and FIFO positions.
+Host Monitor: read-only live Windows CPU and memory readings plus an
+              explainable next-workload recommendation.
+FCFS Scheduling / Round Robin: edit the process table and run the algorithm.
+Deadlock Demo: run unsafe opposite-order and safe fixed-order examples.
+
+Notes
+-----
+The host monitor uses only built-in Python and Windows APIs; it adds no package
+dependency. CPU usage is available after the second one-second sample. Host
+recommendations are advisory and never change operating-system settings or
+simulation resource counts.
+
+The current bundled environment reports Python 3.15 and PySide6 6.12.1.
+The project works in that environment here. If installing PySide6 fails on a
+different Python 3.15 setup, use Python 3.12 and recreate .venv as above.
